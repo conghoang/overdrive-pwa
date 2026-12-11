@@ -290,10 +290,10 @@
 }
 .door-sheet-x:active { transform: scale(0.9); }
 
-/* BYD DiLink 5 self-car top view: one sprite sheet per theme, 440x445 base with
+/* BYD DiLink 5 self-car top view: one sprite sheet per theme, 418x622 base with
    the open / unlocked overlays stacked as extra background layers (see
    src/styles/sprites.generated.css). */
-.door-pic { width: 100%; max-width: 300px; aspect-ratio: 440 / 445; margin: 2px auto 0; }
+.door-pic { width: 100%; max-width: 250px; aspect-ratio: 418 / 622; margin: 2px auto 0; }
 .door-note { color: var(--text-secondary); font-size: 14px; line-height: 1.5; margin: 6px 0 2px; }
 /* EV / HEV legs under the odometer headline */
 .odo-split {
