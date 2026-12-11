@@ -74,6 +74,8 @@
 .chg-car, .chg-battery, .chg-sweep, .chg-pct { position: absolute; }
 .chg-car {
   left: 0; top: 0; width: 100%; height: 100%;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
   /* the light art's ground shadow is cut by the image edge (alpha up to ~6%);
      fade it out so no edge shows against the card */
   -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 78%, transparent 92.5%);
@@ -89,63 +91,6 @@
   top: calc(201 * var(--u));
   width: calc(388 * var(--u));
   height: calc(251 * var(--u));
-}
-/* charge_sweep.webp: 6 x 9 sheet, 50 frames, 3 s loop (SeqPlayer, lastFrame 49). */
-.chg-sweep {
-  background: url('/di5-charge/charge_sweep.webp') 0 0 / 600% 900% no-repeat;
-  animation: chg-sweep 3s steps(1, end) infinite;
-}
-@keyframes chg-sweep {
-  0.000% { background-position: 0% 0.0000%; }
-  2.041% { background-position: 20% 0.0000%; }
-  4.082% { background-position: 40% 0.0000%; }
-  6.122% { background-position: 60% 0.0000%; }
-  8.163% { background-position: 80% 0.0000%; }
-  10.204% { background-position: 100% 0.0000%; }
-  12.245% { background-position: 0% 12.5000%; }
-  14.286% { background-position: 20% 12.5000%; }
-  16.327% { background-position: 40% 12.5000%; }
-  18.367% { background-position: 60% 12.5000%; }
-  20.408% { background-position: 80% 12.5000%; }
-  22.449% { background-position: 100% 12.5000%; }
-  24.490% { background-position: 0% 25.0000%; }
-  26.531% { background-position: 20% 25.0000%; }
-  28.571% { background-position: 40% 25.0000%; }
-  30.612% { background-position: 60% 25.0000%; }
-  32.653% { background-position: 80% 25.0000%; }
-  34.694% { background-position: 100% 25.0000%; }
-  36.735% { background-position: 0% 37.5000%; }
-  38.776% { background-position: 20% 37.5000%; }
-  40.816% { background-position: 40% 37.5000%; }
-  42.857% { background-position: 60% 37.5000%; }
-  44.898% { background-position: 80% 37.5000%; }
-  46.939% { background-position: 100% 37.5000%; }
-  48.980% { background-position: 0% 50.0000%; }
-  51.020% { background-position: 20% 50.0000%; }
-  53.061% { background-position: 40% 50.0000%; }
-  55.102% { background-position: 60% 50.0000%; }
-  57.143% { background-position: 80% 50.0000%; }
-  59.184% { background-position: 100% 50.0000%; }
-  61.224% { background-position: 0% 62.5000%; }
-  63.265% { background-position: 20% 62.5000%; }
-  65.306% { background-position: 40% 62.5000%; }
-  67.347% { background-position: 60% 62.5000%; }
-  69.388% { background-position: 80% 62.5000%; }
-  71.429% { background-position: 100% 62.5000%; }
-  73.469% { background-position: 0% 75.0000%; }
-  75.510% { background-position: 20% 75.0000%; }
-  77.551% { background-position: 40% 75.0000%; }
-  79.592% { background-position: 60% 75.0000%; }
-  81.633% { background-position: 80% 75.0000%; }
-  83.673% { background-position: 100% 75.0000%; }
-  85.714% { background-position: 0% 87.5000%; }
-  87.755% { background-position: 20% 87.5000%; }
-  89.796% { background-position: 40% 87.5000%; }
-  91.837% { background-position: 60% 87.5000%; }
-  93.878% { background-position: 80% 87.5000%; }
-  95.918% { background-position: 100% 87.5000%; }
-  97.959% { background-position: 0% 100.0000%; }
-  100.000% { background-position: 20% 100.0000%; }
 }
 /* SOC row: top 138, number box 124 high at +8, "%" 48px at +52 (QML). */
 .chg-pct {

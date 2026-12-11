@@ -8,6 +8,7 @@ import { initTheme } from './lib/theme'
 import { initCarPhoto } from './lib/settings'
 import './styles/tokens.css'
 import './styles/global.css'
+import './styles/sprites.generated.css'
 
 // Before render, so the first paint is already in the right theme.
 initTheme()

@@ -234,8 +234,6 @@ function areaState(
   return 'unknown'
 }
 
-const DOOR_ART = `${import.meta.env.BASE_URL}di5-doors/`
-
 /**
  * Per-door breakdown behind the hero's lock pill, drawn as a top-view car
  * diagram like OverDrive's: the four doors, the bonnet (front), the tailgate
@@ -278,18 +276,14 @@ function DoorStatusSheet({
         {hasAny ? (
           <>
             {/* BYD DiLink 5 self-car top view: closed base + one overlay per red area. */}
-            <div class="door-pic" role="img" aria-label={t('status.doors')}>
-              {(['dark', 'light'] as const).map((m) => (
-                <div class={`door-set door-${m}`}>
-                  <img src={`${DOOR_ART}${m}_closed.webp`} alt="" />
-                  {DOOR_AREAS.map((k) => {
-                    const v = st(k)
-                    const f = v === 'open' ? k : v === 'unlocked' && k !== 'hood' ? `${k}_unlocked` : null
-                    return f ? <img class="door-ov" src={`${DOOR_ART}${m}_${f}.webp`} alt="" /> : null
-                  })}
-                </div>
-              ))}
-            </div>
+            <div
+              class={'door-pic ' + DOOR_AREAS.map((k) => {
+                const v = st(k)
+                return v === 'open' ? `dl-${k}` : v === 'unlocked' && k !== 'hood' ? `dl-${k}_unlocked` : ''
+              }).join(' ')}
+              role="img"
+              aria-label={t('status.doors')}
+            />
 
             <div class="door-legend">
               <span class="door-leg"><i class="sw open" />{t('status.open')} / {t('status.unlocked')}</span>

@@ -7,12 +7,10 @@ import type { TyresState } from '../lib/types'
 type Corner = 'fl' | 'fr' | 'rl' | 'rr'
 const FRONT: Corner[] = ['fl', 'fr']
 
-const BASE = `${import.meta.env.BASE_URL}di5-tyre/`
-
 /*
  * BYD DiLink 5 tyre-pressure page (TirePressure.qml + PressureCell.qml), laid
  * out in the original pixel space: car 110x240 at (250,234), four 154x88 cells,
- * wheels 30x60. The stage shows window x 100..510, y 226..480; --u is one native
+ * wheels 30x60, all from one sprite sheet per theme (scripts/build-sprites.py). The stage shows window x 100..510, y 226..480; --u is one native
  * pixel at the rendered width.
  */
 const POS: Record<Corner, { cx: number; cy: number; wx: number; wy: number }> = {
@@ -41,7 +39,6 @@ export function Tyres({ tyres, unit }: { tyres: TyresState | undefined; unit: st
     const tone = leak || s === 'alert' ? 'red' : s === 'warn' || signalLost ? 'yellow' : 'grey'
     const isNormal = !leak && !signalLost
     const reason = isNormal ? null : t(tyreReasonKey(c, FRONT.includes(key), limits) ?? 'tyre.no_data')
-    const lineSrc = `line_${tone}.webp`
     return (
       <div class={`tyre-cell ${side} ${tone}${isNormal ? '' : ' abn'}`} style={{ left: `calc(${POS[key].cx} * var(--u))`, top: `calc(${POS[key].cy} * var(--u))` }}>
         {isNormal ? (
@@ -50,14 +47,7 @@ export function Tyres({ tyres, unit }: { tyres: TyresState | undefined; unit: st
               {!blank && <span class="tc-val">{fmtPressure(c, unit)}</span>}
               {!blank && <span class="tc-unit">{pressureUnitLabel(unit)}</span>}
             </div>
-            {tone === 'grey' ? (
-              <>
-                <img class="tc-line tc-dark" src={`${BASE}line_grey_dark.webp`} alt="" />
-                <img class="tc-line tc-light" src={`${BASE}line_grey_light.webp`} alt="" />
-              </>
-            ) : (
-              <img class="tc-line" src={`${BASE}${lineSrc}`} alt="" />
-            )}
+            <div class={`tc-line tysp ty-line_${tone}`} />
             <div class="tc-row">
               {!blank && c?.temperatureC != null && <span class="tc-val">{Math.round(c.temperatureC)}</span>}
               {!blank && c?.temperatureC != null && <span class="tc-unit">°C</span>}
@@ -65,7 +55,7 @@ export function Tyres({ tyres, unit }: { tyres: TyresState | undefined; unit: st
           </div>
         ) : (
           <div class="tc-warn">
-            <img class="tc-warn-icon" src={`${BASE}${leak ? 'warning_red' : 'warning'}.webp`} alt="" />
+            <div class={`tc-warn-icon tysp ty-${leak ? 'warning_red' : 'warning'}`} />
             <span class="tc-warn-text">{reason}</span>
           </div>
         )}
@@ -80,14 +70,7 @@ export function Tyres({ tyres, unit }: { tyres: TyresState | undefined; unit: st
     const leak = (c?.airLeakState ?? 0) >= 1
     const tone = leak || s === 'alert' ? 'error' : s === 'warn' || signalLost ? 'yellow' : 'grey'
     const style = { left: `calc(${POS[key].wx} * var(--u))`, top: `calc(${POS[key].wy} * var(--u))` }
-    return tone === 'grey' ? (
-      <>
-        <img class="tyre-wheel tc-dark" style={style} src={`${BASE}grey_dark.webp`} alt="" />
-        <img class="tyre-wheel tc-light" style={style} src={`${BASE}grey_light.webp`} alt="" />
-      </>
-    ) : (
-      <img class="tyre-wheel" style={style} src={`${BASE}${tone}.webp`} alt="" />
-    )
+    return <div class={`tyre-wheel tysp ty-${tone}`} style={style} />
   }
 
   return (
@@ -96,8 +79,7 @@ export function Tyres({ tyres, unit }: { tyres: TyresState | undefined; unit: st
       {available ? (
         <div class="tyre-stage">
           <div class="tyre-scene">
-            <img class="tyre-car tc-dark" src={`${BASE}car_dark.webp`} alt="" />
-            <img class="tyre-car tc-light" src={`${BASE}car_light.webp`} alt="" />
+            <div class="tyre-car tysp ty-car" />
             {(['fl', 'fr', 'rl', 'rr'] as Corner[]).map((k) => (
               <>
                 {wheel(k)}

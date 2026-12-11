@@ -9,13 +9,12 @@ import './charging.css'
 /**
  * Charging card built from BYD's own DiLink 5 charge screen (ChargingStatus.qml):
  * the SUV body, the 20-cell battery frame picked by floor(soc / 5), and the
- * charge sweep sprite sheet while current flows. Art lives in public/di5-charge/,
- * untouched. Layout is the original's 956x572 car space, expressed in percent.
+ * charge sweep while current flows, all drawn from sprite sheets (public/sprites/,
+ * built from art/di5/ by scripts/build-sprites.py). Layout is the original's 956x572 car space, expressed in percent.
  *
  * Every value is live: SOC and power from /status, time-to-full from the
  * launcher summary (only polled while plugged in).
  */
-const BASE = `${import.meta.env.BASE_URL}di5-charge/`
 
 /**
  * Clock time the charge is expected to finish.
@@ -101,13 +100,9 @@ export function ChargingCard({ s, atTop = false }: { s: StatusResponse; atTop?: 
 
       <div class="chg-stage" role="img" aria-label={`${label}${pct != null ? ` ${pct}%` : ''}`}>
         <div class="chg-scene">
-        <img class="chg-car chg-car-dark" src={`${BASE}car_SUV_dark.webp`} alt="" />
-        <img class="chg-car chg-car-light" src={`${BASE}car_SUV_light.webp`} alt="" />
-        <img
-          class="chg-battery"
-          src={`${BASE}battery/${String(Math.floor((pct ?? 0) / 5)).padStart(3, '0')}.webp`}
-          alt=""
-        />
+        <div class="chg-car chg-car-dark" />
+        <div class="chg-car chg-car-light" />
+        <div class={`chg-battery chg-bf-${Math.floor((pct ?? 0) / 5)}`} />
         {charging && <div class="chg-sweep" />}
         <div class="chg-pct">
           <span class="chg-num">{digits}</span>
