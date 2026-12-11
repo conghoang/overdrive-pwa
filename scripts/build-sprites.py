@@ -10,7 +10,7 @@ sheets and emit the CSS that draws them:
   src/styles/sprites.generated.css
 
 Every cell sits in a 4 px transparent gutter so a fractional background offset
-never bleeds a neighbour. Sheets are lossless WebP. Run: python3 scripts/build-sprites.py
+never bleeds a neighbour. Sheets are WebP q95 with lossless alpha. Run: python3 scripts/build-sprites.py
 """
 from PIL import Image
 import os
@@ -29,7 +29,7 @@ def load(p):
 
 
 def save(im, name):
-    im.save(os.path.join(OUT, name), 'WEBP', lossless=True, method=6, exact=True)
+    im.save(os.path.join(OUT, name), 'WEBP', quality=95, alpha_quality=100, method=6, exact=True)
     print(name, im.size, os.path.getsize(os.path.join(OUT, name)))
 
 
