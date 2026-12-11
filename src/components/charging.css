@@ -52,27 +52,35 @@
 
 /* BYD DiLink 5 charge screen (ChargingStatus.qml). The car image is 956x572 and
    everything is placed in its pixel space; the stage shows only the window
-   x 145..810, y 125..465 (the transparent margins are cropped) and --u is one
+   x 60..925, y 130..530 (transparent margins cropped, soft ground shadow kept) and --u is one
    native pixel at the rendered width. */
 .chg-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 665 / 340;
+  aspect-ratio: 865 / 400;
   overflow: hidden;
   container-type: inline-size;
   margin: 4px -8px 0;
   width: calc(100% + 16px);
 }
 .chg-scene {
-  --u: calc(100cqw / 665);
+  --u: calc(100cqw / 865);
   position: absolute;
-  left: calc(-145 * var(--u));
-  top: calc(-125 * var(--u));
+  left: calc(-60 * var(--u));
+  top: calc(-130 * var(--u));
   width: calc(956 * var(--u));
   height: calc(572 * var(--u));
 }
 .chg-car, .chg-battery, .chg-sweep, .chg-pct { position: absolute; }
-.chg-car { left: 0; top: 0; width: 100%; height: 100%; }
+.chg-car {
+  left: 0; top: 0; width: 100%; height: 100%;
+  /* the light art's ground shadow is cut by the image edge (alpha up to ~6%);
+     fade it out so no edge shows against the card */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 78%, transparent 92.5%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, #000 78%, transparent 92.5%);
+  mask-composite: intersect;
+}
 .chg-car-light { display: none; }
 :root[data-theme='light'] .chg-car-dark { display: none; }
 :root[data-theme='light'] .chg-car-light { display: block; }
