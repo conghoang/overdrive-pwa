@@ -189,8 +189,6 @@
 .tc-warn-text { position: absolute; top: calc(47 * var(--u)); left: 0; right: 0; text-align: center; white-space: nowrap; font-size: calc(24 * var(--u)); line-height: calc(34 * var(--u)); }
 
 /* doors */
-.door-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 16px; margin-top: 16px; }
-.door-legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .door-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
 .door-name { color: var(--text-secondary); flex: 1; }
 .door-state { font-weight: 600; font-size: 12px; }
@@ -295,13 +293,7 @@
 /* BYD DiLink 5 self-car top view: one sprite sheet per theme, 440x445 base with
    the open / unlocked overlays stacked as extra background layers (see
    src/styles/sprites.generated.css). */
-.door-pic { width: 100%; max-width: 300px; aspect-ratio: 440 / 445; margin: 2px auto 14px; }
-.door-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
-.door-leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
-.door-leg .sw { width: 11px; height: 11px; border-radius: 3px; flex: 0 0 auto; }
-.door-leg .sw.locked { background: var(--muted); opacity: 0.6; }
-.door-leg .sw.open { background: #f21820; }
-.door-leg .sw.unknown { background: var(--muted); opacity: 0.45; }
+.door-pic { width: 100%; max-width: 300px; aspect-ratio: 440 / 445; margin: 2px auto 0; }
 .door-note { color: var(--text-secondary); font-size: 14px; line-height: 1.5; margin: 6px 0 2px; }
 /* EV / HEV legs under the odometer headline */
 .odo-split {

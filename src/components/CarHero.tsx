@@ -284,14 +284,6 @@ function DoorStatusSheet({
               role="img"
               aria-label={t('status.doors')}
             />
-
-            <div class="door-legend">
-              <span class="door-leg"><i class="sw open" />{t('status.open')} / {t('status.unlocked')}</span>
-              <span class="door-leg"><i class="sw locked" />{t('status.locked')}</span>
-              {DOOR_AREAS.some((k) => st(k) === 'unknown') && (
-                <span class="door-leg"><i class="sw unknown" />{t('common.unknown')}</span>
-              )}
-            </div>
           </>
         ) : (
           <p class="door-note">{t('status.no_door_data')}</p>
