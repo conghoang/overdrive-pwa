@@ -37,74 +37,6 @@
   50% { opacity: 0.35; }
 }
 
-/*
- * No light-mode special case any more.
- *
- * The card used to be pinned dark in BOTH themes, because the car was a
- * photograph carrying its own near-black ground and looked like a hole punched
- * in a white panel. The car is transparent artwork now, so this is an ordinary
- * card.
- */
-/* Dark mode only — the light rule below restores it to full. BYD's render is
-   made for their light-blue ground, so it sits too hot on a dark card. */
-.chg-car-img { opacity: 0.5; }
-
-/* BYD's pack art is drawn for their light-blue app background, so at full
-   strength it punches out of a dark card. Easing it back settles it into the
-   scene; light mode keeps it as drawn. */
-/* The drawn slab is dimmed on dark the same way the artwork was: BYD's car is
-   made for a light ground, and a full-strength pack punches out of a dark card. */
-.chg-pack-empty, .chg-pack-full, .chg-cells { opacity: 0.92; }
-/* Pack faces, sampled from BYD's own battery artwork (the CarSetting
-   energy-flow battery, newenergy_flow_battery_level_0 and _20) rather than
-   guessed:
-
-     empty  top #383838 -> #636363, side #525252   (NEUTRAL grey, not tinted)
-     full   top #0e5a1d -> #289646, side #168539
-
-   Two things this corrects. The uncharged cells were a muted green, which made
-   the whole slab read as part-lit; BYD's are plain grey, so the charged part is
-   the only green on the pack. And the top face was lit bright-to-dark front to
-   back — theirs runs the other way, dark at the far edge and lighter toward the
-   viewer, which is what gives it the sense of a lit plate. */
-.chg-pack-empty polygon,
-.chg-pack-full polygon {
-  stroke: rgba(190, 205, 200, 0.22);
-  stroke-width: 1;
-}
-/* fill comes from the element's own gradient attribute; only the
-   extruded edges are coloured here. */
-/* The uncharged cells: the pack's own green at ~0.11, so they read as tinted
-   glass with the car visible through them and the charged portion is the only
-   solid colour on the slab. Without this rule the polygon has no fill at all
-   and SVG defaults it to BLACK. */
-
-/* Ribbing. Fine and low-contrast: on BYD's slab it is a texture you read as
-   cells, not a grid drawn over the top. Drawn over BOTH states so the ribs run
-   unbroken through the charge boundary, as they do on theirs — stopping them at
-   the fill line splits the slab into two different objects. */
-.chg-cells {
-  stroke: rgba(255, 255, 255, 0.14);
-  stroke-width: 0.7;
-  fill: none;
-}
-
-/* The casing is the TRAY, not an outline.
-   Measured off the cluster: white pixels appear in exactly two places — the SOC
-   digits, and a band at the very bottom of the pack. There is no bright rim
-   around the top face, and the ~50px band on a 415px pack means the tray is
-   about 12% of the pack's height. So the extruded faces ARE the tray, and the
-   earlier 2.2px stroke around every polygon was simply the wrong object.
-   Sampled: lit face #cecab8, lower edge #bab1a2 — warm grey, not pure white. */
-.chg-rim path,
-.chg-rim polygon {
-  fill: none;
-  stroke: rgba(236, 240, 243, 0.5);
-  stroke-width: 0.8;
-  stroke-linejoin: round;
-}
-
-
 /* The car is BYD's own art, drawn white-on-blue for their app; on a white card
    it vanishes. Light mode therefore tints the WHOLE card rather than a panel
    behind the car — a tinted rectangle inside a white card reads as a separate
@@ -117,7 +49,101 @@
 :root[data-theme='light'] .chg-card .chg-stats {
   border-top-color: rgba(16, 42, 66, 0.14);
 }
-:root[data-theme='light'] .chg-car-img { opacity: 1; }
+
+/* BYD DiLink 5 charge screen, original 956x572 car space in percent
+   (ChargingStatus.qml): battery frame 388x251 at (280,201), SOC row at top 138. */
+.chg-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 956 / 572;
+  container-type: inline-size;
+  margin: 2px 0 0;
+}
+.chg-car, .chg-battery, .chg-sweep { position: absolute; }
+.chg-car { left: 0; top: 0; width: 100%; height: 100%; }
+.chg-car-light { display: none; }
+:root[data-theme='light'] .chg-car-dark { display: none; }
+:root[data-theme='light'] .chg-car-light { display: block; }
+.chg-battery, .chg-sweep {
+  left: 29.289%;
+  top: 35.140%;
+  width: 40.586%;
+  height: 43.881%;
+}
+/* charge_sweep.webp: 6 x 9 sheet, 50 frames, 3 s loop (SeqPlayer, lastFrame 49). */
+.chg-sweep {
+  background: url('/di5-charge/charge_sweep.webp') 0 0 / 600% 900% no-repeat;
+  animation: chg-sweep 3s steps(1, end) infinite;
+}
+@keyframes chg-sweep {
+  0.000% { background-position: 0% 0.0000%; }
+  2.041% { background-position: 20% 0.0000%; }
+  4.082% { background-position: 40% 0.0000%; }
+  6.122% { background-position: 60% 0.0000%; }
+  8.163% { background-position: 80% 0.0000%; }
+  10.204% { background-position: 100% 0.0000%; }
+  12.245% { background-position: 0% 12.5000%; }
+  14.286% { background-position: 20% 12.5000%; }
+  16.327% { background-position: 40% 12.5000%; }
+  18.367% { background-position: 60% 12.5000%; }
+  20.408% { background-position: 80% 12.5000%; }
+  22.449% { background-position: 100% 12.5000%; }
+  24.490% { background-position: 0% 25.0000%; }
+  26.531% { background-position: 20% 25.0000%; }
+  28.571% { background-position: 40% 25.0000%; }
+  30.612% { background-position: 60% 25.0000%; }
+  32.653% { background-position: 80% 25.0000%; }
+  34.694% { background-position: 100% 25.0000%; }
+  36.735% { background-position: 0% 37.5000%; }
+  38.776% { background-position: 20% 37.5000%; }
+  40.816% { background-position: 40% 37.5000%; }
+  42.857% { background-position: 60% 37.5000%; }
+  44.898% { background-position: 80% 37.5000%; }
+  46.939% { background-position: 100% 37.5000%; }
+  48.980% { background-position: 0% 50.0000%; }
+  51.020% { background-position: 20% 50.0000%; }
+  53.061% { background-position: 40% 50.0000%; }
+  55.102% { background-position: 60% 50.0000%; }
+  57.143% { background-position: 80% 50.0000%; }
+  59.184% { background-position: 100% 50.0000%; }
+  61.224% { background-position: 0% 62.5000%; }
+  63.265% { background-position: 20% 62.5000%; }
+  65.306% { background-position: 40% 62.5000%; }
+  67.347% { background-position: 60% 62.5000%; }
+  69.388% { background-position: 80% 62.5000%; }
+  71.429% { background-position: 100% 62.5000%; }
+  73.469% { background-position: 0% 75.0000%; }
+  75.510% { background-position: 20% 75.0000%; }
+  77.551% { background-position: 40% 75.0000%; }
+  79.592% { background-position: 60% 75.0000%; }
+  81.633% { background-position: 80% 75.0000%; }
+  83.673% { background-position: 100% 75.0000%; }
+  85.714% { background-position: 0% 87.5000%; }
+  87.755% { background-position: 20% 87.5000%; }
+  89.796% { background-position: 40% 87.5000%; }
+  91.837% { background-position: 60% 87.5000%; }
+  93.878% { background-position: 80% 87.5000%; }
+  95.918% { background-position: 100% 87.5000%; }
+  97.959% { background-position: 0% 100.0000%; }
+  100.000% { background-position: 20% 100.0000%; }
+}
+.chg-pct {
+  position: absolute;
+  top: 24.126%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 1.046cqw;
+  color: var(--text);
+}
+.chg-num { font-size: 9.205cqw; line-height: 1; font-variant-numeric: tabular-nums; }
+.chg-unit { font-size: 5.021cqw; line-height: 1; color: var(--muted); }
+
+.chg-stats {
+  border-top-color: rgba(16, 42, 66, 0.14);
+}
 
 .chg-stage {
   display: block;
@@ -274,9 +300,6 @@
 
 
 @media (prefers-reduced-motion: reduce) {
-  .chg-comets rect,
-  .chg-card.charging .chg-status svg {
-    animation: none;
-  }
-  .chg-comets { opacity: 0; }
+  .chg-card.charging .chg-status svg,
+  .chg-sweep { animation: none; }
 }
