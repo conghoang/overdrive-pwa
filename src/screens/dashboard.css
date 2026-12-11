@@ -295,7 +295,7 @@
 /* BYD DiLink 5 self-car top view: one sprite sheet per theme, 440x445 base with
    the open / unlocked overlays stacked as extra background layers (see
    src/styles/sprites.generated.css). */
-.door-pic { width: 100%; max-width: 300px; aspect-ratio: 440 / 445; margin: 2px auto 14px; border-radius: 16px; }
+.door-pic { width: 100%; max-width: 300px; aspect-ratio: 440 / 445; margin: 2px auto 14px; }
 .door-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
 .door-leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
 .door-leg .sw { width: 11px; height: 11px; border-radius: 3px; flex: 0 0 auto; }
