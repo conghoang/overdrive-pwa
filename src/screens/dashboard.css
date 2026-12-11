@@ -48,7 +48,6 @@
 }
 
 .tyre-card { display: flex; flex-direction: column; }
-.tyre-card .tyre-diagram { margin-block: auto; }
 .loc-card { display: flex; flex-direction: column; }
 .loc-card .minimap { flex: 1 1 auto; }
 
@@ -133,71 +132,63 @@
 /* skeleton / empty */
 .center-note { text-align: center; color: var(--muted); padding: 40px 0; }
 
-/* tyres — top-view diagram with a reading at each wheel */
-.tyre-diagram {
-  display: grid;
-  grid-template-columns: 1fr 84px 1fr;
-  grid-template-rows: 1fr 1fr;
-  /* Centre the readings in their rows so they sit level with the car's wheels
-     (top-aligning floated them above the wheels on a tall card). The "needs air"
-     note is taken out of flow below (see .tyre-reason), so a noted corner is the
-     same height as a plain one and centring keeps their numbers aligned. */
-  align-items: center;
-  gap: 18px 8px;
-  padding: 12px 8px 6px;
+/* tyres — BYD DiLink 5 tyre-pressure page (TirePressure.qml / PressureCell.qml).
+   Everything is placed in the original pixel space; the stage shows the window
+   x 100..510, y 226..480 and --u is one native pixel at the rendered width. */
+.tyre-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 410 / 254;
+  overflow: hidden;
+  container-type: inline-size;
+  margin: auto 0;
 }
-.tyre-car { grid-column: 2; grid-row: 1 / span 2; display: flex; justify-content: center; }
-.tyre-read { display: flex; flex-direction: column; position: relative; }
-/* Align each side's figures to the OUTER edge, not centred: centring left a
-   narrow number ("36") with more space around it than a wide one ("36.3"), so
-   the left and right padding looked mismatched. Outer-aligned, both sides sit
-   the same distance from the card edge. */
-.tyre-read.fl, .tyre-read.rl { grid-column: 1; align-items: flex-start; }
-.tyre-read.fr, .tyre-read.rr { grid-column: 3; align-items: flex-end; }
-.tyre-read.fl { grid-row: 1; }
-.tyre-read.fr { grid-row: 1; }
-.tyre-read.rl { grid-row: 2; }
-.tyre-read.rr { grid-row: 2; }
-.tyre-read .p { font-size: 27px; font-weight: 700; line-height: 1; }
-.tyre-read .u { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 3px; }
-.tyre-read.warn .p { color: var(--warning); }
-.tyre-read.alert .p { color: var(--danger); }
-.tyre-read.muted .p { color: var(--muted); }
-/* Names why a corner is coloured, so an orange number is never unexplained.
-   Positioned just BELOW the reading, out of flow, so it doesn't make a noted
-   corner taller than a plain one — that height difference is what drifted the
-   numbers when they are centred. */
-.tyre-reason {
+.tyre-scene {
+  --u: calc(100cqw / 410);
+  --tc-major: #fff;
   position: absolute;
-  top: 100%;
-  margin-top: 1px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
+  left: calc(-100 * var(--u));
+  top: calc(-226 * var(--u));
+  width: calc(600 * var(--u));
+  height: calc(480 * var(--u));
+  font-weight: 300;
 }
-.tyre-read.fl .tyre-reason, .tyre-read.rl .tyre-reason { left: 0; text-align: left; }
-.tyre-read.fr .tyre-reason, .tyre-read.rr .tyre-reason { right: 0; text-align: right; }
-.tyre-read.warn .tyre-reason { color: var(--warning); }
-.tyre-read.alert .tyre-reason { color: var(--danger); }
-.tyre-read.muted .tyre-reason { color: var(--muted); }
-/* Shrink the tyre readings only where each card is narrow enough that the
-   full-size figures hit the border: the 560px-capped two-up band (≈500–599px,
-   card ~257px) and the ≥1000px two-column masonry (card ~230–268px). A stacked
-   phone (<500px) and the widened foldable column (600–999px, card ~280–360px)
-   have room, so they keep the large figures. */
-@media (min-width: 1000px) {
-  .tyre-diagram { grid-template-columns: 1fr 66px 1fr; column-gap: 4px; padding: 10px 4px 4px; }
-  .tyre-read .p { font-size: 19px; }
-  .tyre-read .u { font-size: 9px; margin-top: 2px; }
-  .tyre-reason { font-size: 8.5px; margin-top: 2px; }
-  .tyre-car svg { width: 58px; }
+:root[data-theme='light'] .tyre-scene { --tc-major: #000; }
+.tyre-car { position: absolute; left: calc(250 * var(--u)); top: calc(234 * var(--u)); width: calc(110 * var(--u)); height: calc(240 * var(--u)); }
+.tyre-wheel { position: absolute; width: calc(30 * var(--u)); height: calc(60 * var(--u)); }
+.tyre-cell { position: absolute; width: calc(154 * var(--u)); height: calc(88 * var(--u)); color: var(--tc-major); }
+.tyre-cell.yellow { --tc-major: #f18d00; }
+.tyre-cell.red { --tc-major: #f21820; }
+.tc-box {
+  position: absolute;
+  top: calc(4 * var(--u));
+  display: flex;
+  flex-direction: column;
+  width: max-content;
 }
+.tyre-cell.left .tc-box { right: calc(34 * var(--u)); align-items: flex-end; }
+.tyre-cell.right .tc-box { left: calc(34 * var(--u)); align-items: flex-start; }
+.tc-box.blank { width: calc(96 * var(--u)); }
+.tc-row { display: flex; gap: calc(8 * var(--u)); height: calc(39 * var(--u)); align-items: center; white-space: nowrap; }
+.tyre-cell.left .tc-row { justify-content: flex-end; }
+.tc-val { font-size: calc(28 * var(--u)); line-height: calc(39 * var(--u)); }
+.tc-unit {
+  font-size: calc(24 * var(--u));
+  height: calc(34 * var(--u));
+  line-height: calc(34 * var(--u));
+  align-self: flex-end;
+  margin-bottom: calc(1 * var(--u));
+  opacity: 0.8;
+}
+.tyre-cell.grey .tc-unit { opacity: 0.6; }
+.tc-line { display: block; align-self: stretch; width: 100%; height: calc(1 * var(--u)); }
+.tc-warn { position: absolute; top: 0; width: calc(124 * var(--u)); height: calc(88 * var(--u)); }
+.tyre-cell.left .tc-warn { right: calc(22 * var(--u)); }
+.tyre-cell.right .tc-warn { left: calc(22 * var(--u)); }
+.tc-warn-icon { position: absolute; top: calc(6 * var(--u)); left: 50%; width: calc(40 * var(--u)); height: calc(40 * var(--u)); transform: translateX(-50%); }
+.tc-warn-text { position: absolute; top: calc(47 * var(--u)); left: 0; right: 0; text-align: center; white-space: nowrap; font-size: calc(24 * var(--u)); line-height: calc(34 * var(--u)); }
 
 /* doors */
-.door-legend { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 16px; margin-top: 16px; }
-.door-legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .door-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
 .door-name { color: var(--text-secondary); flex: 1; }
 .door-state { font-weight: 600; font-size: 12px; }
@@ -299,32 +290,10 @@
 }
 .door-sheet-x:active { transform: scale(0.9); }
 
-/* Top-view car diagram (OverDrive-style): one tinted area per door/lid. */
-.door-car { display: block; margin: 2px auto 14px; width: auto; height: 236px; max-width: 70%; }
-.door-car-body { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1.5; }
-.door-car-roof { fill: var(--surface-3); stroke: var(--border-soft); stroke-width: 1; }
-/* Front/rear glass (bonnet/tailgate): normal glass tint, red when that lid is open. */
-.door-glass { fill: var(--accent-soft); transition: fill 0.2s ease; }
-.door-glass.open { fill: var(--danger); animation: doorOpenPulse 1.6s ease-in-out infinite; }
-/* Tyres — neutral here; they complete the car shape and carry no state in this
-   view (pressure has its own card). */
-.door-tyre { fill: var(--wheel-muted); }
-/* Areas — open wins (red, pulsing); else the whole-car lock tints them
-   green (locked) or amber (unlocked); grey when nothing is known. */
-.door-area { fill: var(--muted); opacity: 0.4; transition: fill 0.2s ease, opacity 0.2s ease; }
-.door-area.locked { fill: var(--success); opacity: 1; }
-.door-area.unlocked { fill: var(--warning); opacity: 1; }
-.door-area.open { fill: var(--danger); opacity: 1; animation: doorOpenPulse 1.6s ease-in-out infinite; }
-@keyframes doorOpenPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-@media (prefers-reduced-motion: reduce) { .door-area.open { animation: none; } }
-
-.door-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
-.door-leg { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); }
-.door-leg .sw { width: 11px; height: 11px; border-radius: 3px; flex: 0 0 auto; }
-.door-leg .sw.locked { background: var(--success); }
-.door-leg .sw.unlocked { background: var(--warning); }
-.door-leg .sw.open { background: var(--danger); }
-.door-leg .sw.unknown { background: var(--muted); opacity: 0.45; }
+/* BYD DiLink 5 self-car top view: one sprite sheet per theme, 440x445 base with
+   the open / unlocked overlays stacked as extra background layers (see
+   src/styles/sprites.generated.css). */
+.door-pic { width: 100%; max-width: 300px; aspect-ratio: 440 / 445; margin: 2px auto 0; }
 .door-note { color: var(--text-secondary); font-size: 14px; line-height: 1.5; margin: 6px 0 2px; }
 /* EV / HEV legs under the odometer headline */
 .odo-split {

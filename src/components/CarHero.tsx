@@ -218,31 +218,20 @@ export function CarHero({ s }: { s: StatusResponse }) {
 const DOOR_AREAS: Array<keyof DoorOpenState> = ['lf', 'rf', 'lr', 'rr', 'trunk', 'hood']
 
 /**
- * Per-area colour. Open wins (an ajar door is the thing to notice); otherwise
- * the area takes the OVERALL lock — this trim reports the lock only for the
- * driver door, but the whole-car lock applies to every closed door, so a closed
- * door on a locked car reads green "Locked".
+ * Per-area state, Di5 style: open and unlocked are both red. Open wins (open
+ * overlay); a closed area uses its own lock value, else the whole-car lock.
+ * 'locked' draws nothing (grey car); 'unknown' draws nothing either.
  */
-function areaState(openV: boolean | undefined, lockOverall: number | undefined): string {
+function areaState(
+  openV: boolean | undefined,
+  lock: number | undefined,
+  lockOverall: number | undefined,
+): 'open' | 'unlocked' | 'locked' | 'unknown' {
   if (openV === true) return 'open'
-  if (lockOverall === 1) return 'locked'
-  if (lockOverall === 2) return 'unlocked'
+  const l = lock === 1 || lock === 2 ? lock : lockOverall
+  if (l === 1) return 'locked'
+  if (l === 2) return 'unlocked'
   return 'unknown'
-}
-
-function areaTitle(key: string, openV: boolean | undefined, lockOverall: number | undefined): string {
-  const parts: string[] = []
-  if (openV === true) parts.push(t('status.open'))
-  else if (openV === false) parts.push(t('status.closed'))
-  if (lockOverall === 1) parts.push(t('status.locked'))
-  else if (lockOverall === 2) parts.push(t('status.unlocked'))
-  return `${t('status.door_' + key)} — ${parts.length ? parts.join(' · ') : t('common.unknown')}`
-}
-
-/** Bonnet/tailgate: glass keeps its normal tint, turning red only when open. */
-function glassTitle(key: string, openV: boolean | undefined): string {
-  const op = openV === true ? t('status.open') : openV === false ? t('status.closed') : t('common.unknown')
-  return `${t('status.door_' + key)} — ${op}`
 }
 
 /**
@@ -263,8 +252,7 @@ function DoorStatusSheet({
   onClose: () => void
 }) {
   const lockOverall = doors?.overall // 1 locked, 2 unlocked, else unknown
-  const st = (k: keyof DoorOpenState) => areaState(open?.[k], lockOverall)
-  const title = (k: keyof DoorOpenState) => areaTitle(k, open?.[k], lockOverall)
+  const st = (k: keyof DoorOpenState) => areaState(open?.[k], doors?.[k], lockOverall)
   const hasAny = DOOR_AREAS.some((k) => st(k) !== 'unknown')
 
   return (
@@ -287,35 +275,15 @@ function DoorStatusSheet({
 
         {hasAny ? (
           <>
-            <svg class="door-car" viewBox="0 0 150 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t('status.doors')}>
-              {/* Tyres — neutral here (pressure lives on its own card); they just
-                  complete the car shape and must not read as door states. */}
-              <rect class="door-tyre" x="15" y="54" width="13" height="34" rx="5" />
-              <rect class="door-tyre" x="122" y="54" width="13" height="34" rx="5" />
-              <rect class="door-tyre" x="15" y="172" width="13" height="34" rx="5" />
-              <rect class="door-tyre" x="122" y="172" width="13" height="34" rx="5" />
-
-              <path class="door-car-body" d="M75 12 C51 12 37 24 35 50 L31 92 L31 196 C31 228 47 248 75 248 C103 248 119 228 119 196 L119 92 L115 50 C113 24 99 12 75 12 Z" />
-              <rect class="door-car-roof" x="46" y="98" width="58" height="96" rx="16" />
-
-              {/* Front glass = bonnet (front); rear glass = tailgate (rear): keep the
-                  glass tint, turn red only when that lid is open. */}
-              <path class={'door-glass' + (open?.hood === true ? ' open' : '')} d="M48 62 C58 54 92 54 102 62 L98 88 C84 82 66 82 52 88 Z"><title>{glassTitle('hood', open?.hood)}</title></path>
-              <path class={'door-glass' + (open?.trunk === true ? ' open' : '')} d="M52 202 C66 208 84 208 98 202 L102 222 C92 230 58 230 48 222 Z"><title>{glassTitle('trunk', open?.trunk)}</title></path>
-
-              {/* Four doors — left side (LF/LR), right side (RF/RR) */}
-              <rect class={'door-area ' + st('lf')} x="27" y="98" width="5" height="44" rx="2.5"><title>{title('lf')}</title></rect>
-              <rect class={'door-area ' + st('lr')} x="27" y="150" width="5" height="44" rx="2.5"><title>{title('lr')}</title></rect>
-              <rect class={'door-area ' + st('rf')} x="118" y="98" width="5" height="44" rx="2.5"><title>{title('rf')}</title></rect>
-              <rect class={'door-area ' + st('rr')} x="118" y="150" width="5" height="44" rx="2.5"><title>{title('rr')}</title></rect>
-            </svg>
-
-            <div class="door-legend">
-              <span class="door-leg"><i class="sw locked" />{t('status.locked')}</span>
-              <span class="door-leg"><i class="sw unlocked" />{t('status.unlocked')}</span>
-              <span class="door-leg"><i class="sw open" />{t('status.open')}</span>
-              <span class="door-leg"><i class="sw unknown" />{t('common.unknown')}</span>
-            </div>
+            {/* BYD DiLink 5 self-car top view: closed base + one overlay per red area. */}
+            <div
+              class={'door-pic ' + DOOR_AREAS.map((k) => {
+                const v = st(k)
+                return v === 'open' ? `dl-${k}` : v === 'unlocked' && k !== 'hood' ? `dl-${k}_unlocked` : ''
+              }).join(' ')}
+              role="img"
+              aria-label={t('status.doors')}
+            />
           </>
         ) : (
           <p class="door-note">{t('status.no_door_data')}</p>
