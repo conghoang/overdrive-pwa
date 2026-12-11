@@ -100,6 +100,7 @@ export function ChargingCard({ s, atTop = false }: { s: StatusResponse; atTop?: 
       </div>
 
       <div class="chg-stage" role="img" aria-label={`${label}${pct != null ? ` ${pct}%` : ''}`}>
+        <div class="chg-scene">
         <img class="chg-car chg-car-dark" src={`${BASE}car_SUV_dark.webp`} alt="" />
         <img class="chg-car chg-car-light" src={`${BASE}car_SUV_light.webp`} alt="" />
         <img
@@ -111,6 +112,7 @@ export function ChargingCard({ s, atTop = false }: { s: StatusResponse; atTop?: 
         <div class="chg-pct">
           <span class="chg-num">{digits}</span>
           <span class="chg-unit">%</span>
+        </div>
         </div>
       </div>
 

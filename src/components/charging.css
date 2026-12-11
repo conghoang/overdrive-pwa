@@ -50,25 +50,37 @@
   border-top-color: rgba(16, 42, 66, 0.14);
 }
 
-/* BYD DiLink 5 charge screen, original 956x572 car space in percent
-   (ChargingStatus.qml): battery frame 388x251 at (280,201), SOC row at top 138. */
+/* BYD DiLink 5 charge screen (ChargingStatus.qml). The car image is 956x572 and
+   everything is placed in its pixel space; the stage shows only the window
+   x 145..810, y 125..465 (the transparent margins are cropped) and --u is one
+   native pixel at the rendered width. */
 .chg-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 956 / 572;
+  aspect-ratio: 665 / 340;
+  overflow: hidden;
   container-type: inline-size;
-  margin: 2px 0 0;
+  margin: 4px -8px 0;
+  width: calc(100% + 16px);
 }
-.chg-car, .chg-battery, .chg-sweep { position: absolute; }
+.chg-scene {
+  --u: calc(100cqw / 665);
+  position: absolute;
+  left: calc(-145 * var(--u));
+  top: calc(-125 * var(--u));
+  width: calc(956 * var(--u));
+  height: calc(572 * var(--u));
+}
+.chg-car, .chg-battery, .chg-sweep, .chg-pct { position: absolute; }
 .chg-car { left: 0; top: 0; width: 100%; height: 100%; }
 .chg-car-light { display: none; }
 :root[data-theme='light'] .chg-car-dark { display: none; }
 :root[data-theme='light'] .chg-car-light { display: block; }
 .chg-battery, .chg-sweep {
-  left: 29.289%;
-  top: 35.140%;
-  width: 40.586%;
-  height: 43.881%;
+  left: calc(280 * var(--u));
+  top: calc(201 * var(--u));
+  width: calc(388 * var(--u));
+  height: calc(251 * var(--u));
 }
 /* charge_sweep.webp: 6 x 9 sheet, 50 frames, 3 s loop (SeqPlayer, lastFrame 49). */
 .chg-sweep {
@@ -127,20 +139,34 @@
   97.959% { background-position: 0% 100.0000%; }
   100.000% { background-position: 20% 100.0000%; }
 }
+/* SOC row: top 138, number box 124 high at +8, "%" 48px at +52 (QML). */
 .chg-pct {
-  position: absolute;
-  top: 24.126%;
+  top: calc(138 * var(--u));
   left: 0;
   right: 0;
+  height: calc(144 * var(--u));
   display: flex;
   justify-content: center;
-  align-items: baseline;
-  gap: 1.046cqw;
-  color: var(--text);
+  gap: calc(10 * var(--u));
+  color: #fff;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
 }
-.chg-num { font-size: 9.205cqw; line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; }
-.chg-unit { font-size: 5.021cqw; line-height: 1; color: var(--muted); }
-
+.chg-num {
+  margin-top: calc(8 * var(--u));
+  height: calc(124 * var(--u));
+  line-height: calc(124 * var(--u));
+  font-size: calc(88 * var(--u));
+}
+.chg-unit {
+  margin-top: calc(52 * var(--u));
+  height: calc(67 * var(--u));
+  line-height: calc(67 * var(--u));
+  font-size: calc(48 * var(--u));
+  color: #b4bcc4;
+}
+:root[data-theme='light'] .chg-pct { color: #111418; }
+:root[data-theme='light'] .chg-unit { color: #4a5560; }
 
 .chg-stats {
   display: flex;
